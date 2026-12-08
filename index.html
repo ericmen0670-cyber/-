@@ -342,32 +342,61 @@
             </div>
 
             <!-- 3. 월간 달력 카드 -->
-            <div class="planner-card rounded-3xl p-5 flex-1 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 id="calendar-month-title" class="text-sm font-bold">2026년 12월</h2>
-                    <div class="flex items-center gap-1">
-                        <button onclick="changeCalendarMonth(-1)" class="w-6 h-6 rounded-lg theme-pill flex items-center justify-center text-[10px] cursor-pointer" title="이전 달">◀</button>
-                        <button onclick="goToTodayCalendar()" class="px-2 h-6 rounded-lg theme-pill text-[11px] font-semibold cursor-pointer">오늘</button>
-                        <button onclick="changeCalendarMonth(1)" class="w-6 h-6 rounded-lg theme-pill flex items-center justify-center text-[10px] cursor-pointer" title="다음 달">▶</button>
-                    </div>
-                </div>
-
+            <div class="planner-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-3">
                 <div>
-                    <div class="grid grid-cols-7 text-center text-[11px] font-bold mb-1.5 pb-1.5 border-b" style="border-color: var(--card-border)">
-                        <span class="text-rose-500">일</span>
-                        <span style="color: var(--text-secondary)">월</span>
-                        <span style="color: var(--text-secondary)">화</span>
-                        <span style="color: var(--text-secondary)">수</span>
-                        <span style="color: var(--text-secondary)">목</span>
-                        <span style="color: var(--text-secondary)">금</span>
-                        <span class="text-sky-500">토</span>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 id="calendar-month-title" class="text-sm font-bold">2026년 12월</h2>
+                        <div class="flex items-center gap-1">
+                            <button onclick="changeCalendarMonth(-1)" class="w-6 h-6 rounded-lg theme-pill flex items-center justify-center text-[10px] cursor-pointer" title="이전 달">◀</button>
+                            <button onclick="goToTodayCalendar()" class="px-2 h-6 rounded-lg theme-pill text-[11px] font-semibold cursor-pointer">오늘</button>
+                            <button onclick="changeCalendarMonth(1)" class="w-6 h-6 rounded-lg theme-pill flex items-center justify-center text-[10px] cursor-pointer" title="다음 달">▶</button>
+                        </div>
                     </div>
-                    <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+
+                    <!-- 월간 목표 한 줄 입력 -->
+                    <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border mb-3" style="background: var(--goal-bg); border-color: var(--goal-border)">
+                        <span id="monthly-goal-label" class="text-[11px] font-bold shrink-0" style="color: var(--accent-color)">🚩 12월 목표</span>
+                        <input
+                            type="text"
+                            id="monthly-goal-input"
+                            oninput="saveMonthlyGoal(this.value)"
+                            placeholder="이번 달 핵심 목표를 입력하세요"
+                            class="bg-transparent flex-1 text-xs font-medium focus:outline-none min-w-0"
+                        >
+                    </div>
+
+                    <div>
+                        <div class="grid grid-cols-7 text-center text-[11px] font-bold mb-1.5 pb-1.5 border-b" style="border-color: var(--card-border)">
+                            <span class="text-rose-500">일</span>
+                            <span style="color: var(--text-secondary)">월</span>
+                            <span style="color: var(--text-secondary)">화</span>
+                            <span style="color: var(--text-secondary)">수</span>
+                            <span style="color: var(--text-secondary)">목</span>
+                            <span style="color: var(--text-secondary)">금</span>
+                            <span class="text-sky-500">토</span>
+                        </div>
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+                    </div>
                 </div>
 
-                <p class="text-[11px] mt-3 text-center" style="color: var(--text-secondary)">
-                    클릭: 날짜 선택 · 더블클릭: 그날의 학습·공부시간 요약
-                </p>
+                <!-- 선택일 달력 일정 기록 영역 -->
+                <div class="pt-2.5 border-t space-y-2" style="border-color: var(--card-border)">
+                    <div class="flex items-center justify-between">
+                        <span id="calendar-event-date-label" class="text-[11px] font-bold" style="color: var(--text-secondary)">📅 12월 9일 일정</span>
+                        <span class="text-[10px] opacity-75" style="color: var(--text-secondary)">더블클릭: 일일 요약</span>
+                    </div>
+                    <form onsubmit="handleAddCalendarEvent(event)" class="flex items-center gap-1.5">
+                        <input
+                            type="text"
+                            id="calendar-event-input"
+                            placeholder="시험, 모의고사, 약속 등 일정 추가"
+                            maxlength="30"
+                            class="theme-input flex-1 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none min-w-0"
+                        >
+                        <button type="submit" class="accent-btn px-2.5 py-1.5 rounded-xl text-xs shrink-0 cursor-pointer">+</button>
+                    </form>
+                    <div id="calendar-event-list" class="space-y-1 max-h-24 overflow-y-auto pr-0.5"></div>
+                </div>
             </div>
         </aside>
 
@@ -502,18 +531,19 @@
                 <p id="modal-summary-goal" class="text-xs sm:text-sm font-medium">등록된 목표가 없습니다.</p>
             </div>
 
-            <div class="space-y-2">
-                <p class="text-xs font-bold" style="color: var(--text-secondary)">📚 그날 공부한 내용 &amp; 할 일 목록</p>
-                <div id="modal-summary-tasks" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
+            <div class="p-3.5 rounded-2xl space-y-1.5" style="background: var(--input-bg)">
+                <p class="text-[11px] font-bold" style="color: var(--text-secondary)">📅 등록된 달력 일정</p>
+                <div id="modal-summary-events" class="text-xs space-y-1"></div>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold" style="color: var(--text-secondary)">📚 학습 항목 상세</p>
+                <div id="modal-summary-tasks" class="max-h-40 overflow-y-auto space-y-1.5 pr-1"></div>
             </div>
 
             <div class="p-3.5 rounded-2xl space-y-1" style="background: var(--input-bg)">
-                <p class="text-[11px] font-bold" style="color: var(--text-secondary)">📝 공부 메모 &amp; 회고</p>
-                <p id="modal-summary-reflection" class="text-xs whitespace-pre-line">작성된 회고가 없습니다.</p>
-            </div>
-
-            <div class="flex justify-end pt-1">
-                <button onclick="closeDaySummaryModal()" class="accent-btn px-4 py-2 rounded-xl text-xs cursor-pointer">확인</button>
+                <p class="text-[11px] font-bold" style="color: var(--text-secondary)">📝 오늘의 회고</p>
+                <p id="modal-summary-reflection" class="text-xs sm:text-sm whitespace-pre-line">작성된 회고가 없습니다.</p>
             </div>
         </div>
     </div>
@@ -522,33 +552,22 @@
     <div id="subject-manage-modal" onclick="if(event.target === this) closeSubjectModal()" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="planner-card w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--card-border)">
-                <div>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-color)">커스텀 설정</span>
-                    <h3 class="text-lg font-bold mt-1">과목 추가 · 수정 · 삭제</h3>
-                </div>
-                <button onclick="closeSubjectModal()" class="w-8 h-8 rounded-full theme-pill flex items-center justify-center text-xs cursor-pointer">✕</button>
+                <h3 class="text-base font-bold">⚙️ 과목 추가 · 수정 · 삭제</h3>
+                <button type="button" onclick="closeSubjectModal()" class="w-8 h-8 rounded-full theme-pill flex items-center justify-center text-xs cursor-pointer">✕</button>
             </div>
 
-            <form onsubmit="handleAddSubject(event)" class="flex items-center gap-2">
-                <select id="new-subject-icon" class="theme-input rounded-xl px-2 py-2 text-xs focus:outline-none cursor-pointer">
-                    <option value="📕">📕</option>
-                    <option value="📘">📘</option>
-                    <option value="📗">📗</option>
-                    <option value="📙">📙</option>
-                    <option value="📓">📓</option>
-                    <option value="📒">📒</option>
-                    <option value="📚">📚</option>
-                </select>
-                <select id="new-subject-color" class="theme-input rounded-xl px-2 py-2 text-xs focus:outline-none cursor-pointer">
-                    <option value="amber">주황</option>
+            <form onsubmit="handleAddSubject(event)" class="flex items-center gap-1.5">
+                <input type="text" id="new-subject-icon" value="📘" maxlength="2" class="theme-input w-11 rounded-xl px-2 py-2 text-center text-xs focus:outline-none" title="아이콘">
+                <select id="new-subject-color" class="theme-input rounded-xl px-2 py-2 text-xs font-semibold cursor-pointer focus:outline-none">
+                    <option value="amber">노랑</option>
                     <option value="rose">빨강</option>
                     <option value="sky">파랑</option>
                     <option value="emerald">초록</option>
                     <option value="purple">보라</option>
                     <option value="indigo">남색</option>
                 </select>
-                <input type="text" id="new-subject-name" placeholder="새 과목 이름 입력" maxlength="15" class="theme-input flex-1 rounded-xl px-3 py-2 text-xs focus:outline-none min-w-0">
-                <button type="submit" class="accent-btn px-3.5 py-2 rounded-xl text-xs shrink-0 cursor-pointer">+ 추가</button>
+                <input type="text" id="new-subject-name" placeholder="새 과목명" maxlength="12" class="theme-input flex-1 rounded-xl px-3 py-2 text-xs focus:outline-none min-w-0">
+                <button type="submit" class="accent-btn px-3 py-2 rounded-xl text-xs shrink-0 cursor-pointer">+ 추가</button>
             </form>
 
             <div class="space-y-2">
@@ -622,6 +641,8 @@
         let studySecondsByDate = safeLoadJSON('study_seconds_by_date', {});
         let customSubjects = safeLoadJSON('study_custom_subjects', JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)));
         let ddaySetting = safeLoadJSON('study_dday_setting', null);
+        let monthlyGoals = safeLoadJSON('study_monthly_goals', {});
+        let calendarEvents = safeLoadJSON('study_calendar_events', {});
         let focusDurationMinutes = parseInt(localStorage.getItem('study_focus_minutes') || '30', 10) || 30;
 
         // ==========================================
@@ -887,12 +908,14 @@
 
         function exportBackupData() {
             const payload = {
-                version: 2,
+                version: 3,
                 exportedAt: new Date().toISOString(),
                 plannerData,
                 studySecondsByDate,
                 customSubjects,
                 ddaySetting,
+                monthlyGoals,
+                calendarEvents,
                 focusDurationMinutes
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -980,6 +1003,12 @@
                     const importedDday = parseIfString(
                         data.ddaySetting || data.study_dday_setting || data.planner_dday || data.ddayInfo
                     );
+                    const importedMonthlyGoals = parseIfString(
+                        data.monthlyGoals || data.study_monthly_goals
+                    );
+                    const importedCalendarEvents = parseIfString(
+                        data.calendarEvents || data.study_calendar_events
+                    );
                     const importedFocusMins = data.focusDurationMinutes || data.study_focus_minutes;
 
                     let restoredAny = false;
@@ -1013,6 +1042,18 @@
                         restoredAny = true;
                     }
 
+                    if (importedMonthlyGoals && typeof importedMonthlyGoals === 'object') {
+                        monthlyGoals = importedMonthlyGoals;
+                        localStorage.setItem('study_monthly_goals', JSON.stringify(monthlyGoals));
+                        restoredAny = true;
+                    }
+
+                    if (importedCalendarEvents && typeof importedCalendarEvents === 'object') {
+                        calendarEvents = importedCalendarEvents;
+                        localStorage.setItem('study_calendar_events', JSON.stringify(calendarEvents));
+                        restoredAny = true;
+                    }
+
                     if (importedFocusMins) {
                         focusDurationMinutes = parseInt(importedFocusMins, 10) || 30;
                         localStorage.setItem('study_focus_minutes', String(focusDurationMinutes));
@@ -1032,6 +1073,7 @@
                     updateDdayDisplay();
                     updateStudyTimeDisplay();
                     renderCalendar();
+                    renderCalendarEvents();
                     renderPlanner();
                     showToast('📂 백업 데이터가 완벽하게 복원되었습니다!');
                 } catch (err) {
@@ -1049,26 +1091,25 @@
             const found = customSubjects.find(s => s.name === subjectName);
             if (found) {
                 return {
-                    icon: found.icon,
-                    name: found.name,
+                    name: `${found.icon} ${found.name}`,
                     style: COLOR_STYLES[found.color] || COLOR_STYLES.amber
                 };
             }
             return {
-                icon: '📕',
-                name: subjectName,
+                name: subjectName || '전공',
                 style: COLOR_STYLES.amber
             };
         }
 
         function renderSubjects() {
-            const select = document.getElementById('task-subject-select');
-            const prevVal = select.value;
-            select.innerHTML = customSubjects.map(s =>
-                `<option value="${escapeHtml(s.name)}">${s.icon} ${escapeHtml(s.name)}</option>`
+            const selectEl = document.getElementById('task-subject-select');
+            if (!selectEl) return;
+            const prevVal = selectEl.value;
+            selectEl.innerHTML = customSubjects.map(s =>
+                `<option value="${escapeHtml(s.name)}">${escapeHtml(s.icon)} ${escapeHtml(s.name)}</option>`
             ).join('');
             if (customSubjects.some(s => s.name === prevVal)) {
-                select.value = prevVal;
+                selectEl.value = prevVal;
             }
         }
 
@@ -1083,41 +1124,37 @@
 
         function renderSubjectManageList() {
             const listEl = document.getElementById('subject-manage-list');
-            const icons = ['📕', '🔥', '📘', '📗', '📙', '📓', '📚'];
-            const colors = [
-                { key: 'amber', label: '주황' },
-                { key: 'rose', label: '빨강' },
-                { key: 'sky', label: '파랑' },
-                { key: 'emerald', label: '초록' },
-                { key: 'purple', label: '보라' },
-                { key: 'indigo', label: '남색' }
-            ];
-
-            listEl.innerHTML = customSubjects.map((sub, idx) => `
-                <div class="flex items-center gap-2 p-2 rounded-xl" style="background: var(--input-bg)">
-                    <select onchange="updateSubjectField(${idx}, 'icon', this.value)" class="theme-input rounded-lg px-2 py-1 text-xs cursor-pointer">
-                        ${icons.map(ic => `<option value="${ic}" ${sub.icon === ic ? 'selected' : ''}>${ic}</option>`).join('')}
+            if (!listEl) return;
+            listEl.innerHTML = customSubjects.map((s, idx) => `
+                <div class="flex items-center gap-1.5 p-2 rounded-xl" style="background: var(--input-bg)">
+                    <input type="text" value="${escapeHtml(s.icon)}" maxlength="2" onchange="updateSubjectField(${idx}, 'icon', this.value)" class="theme-input w-10 rounded-lg px-1.5 py-1 text-center text-xs focus:outline-none">
+                    <select onchange="updateSubjectField(${idx}, 'color', this.value)" class="theme-input rounded-lg px-1.5 py-1 text-xs cursor-pointer focus:outline-none">
+                        <option value="amber" ${s.color === 'amber' ? 'selected' : ''}>노랑</option>
+                        <option value="rose" ${s.color === 'rose' ? 'selected' : ''}>빨강</option>
+                        <option value="sky" ${s.color === 'sky' ? 'selected' : ''}>파랑</option>
+                        <option value="emerald" ${s.color === 'emerald' ? 'selected' : ''}>초록</option>
+                        <option value="purple" ${s.color === 'purple' ? 'selected' : ''}>보라</option>
+                        <option value="indigo" ${s.color === 'indigo' ? 'selected' : ''}>남색</option>
                     </select>
-                    <select onchange="updateSubjectField(${idx}, 'color', this.value)" class="theme-input rounded-lg px-2 py-1 text-xs cursor-pointer">
-                        ${colors.map(c => `<option value="${c.key}" ${sub.color === c.key ? 'selected' : ''}>${c.label}</option>`).join('')}
-                    </select>
-                    <input type="text" value="${escapeHtml(sub.name)}" maxlength="15" onchange="updateSubjectField(${idx}, 'name', this.value)" class="theme-input flex-1 rounded-lg px-2.5 py-1 text-xs min-w-0 focus:outline-none">
-                    <button type="button" onclick="deleteSubject(${idx})" class="w-7 h-7 rounded-lg theme-pill text-rose-500 flex items-center justify-center text-xs shrink-0 cursor-pointer" title="삭제">✕</button>
+                    <input type="text" value="${escapeHtml(s.name)}" maxlength="12" onchange="updateSubjectField(${idx}, 'name', this.value)" class="theme-input flex-1 rounded-lg px-2.5 py-1 text-xs font-semibold focus:outline-none min-w-0">
+                    <button type="button" onclick="deleteSubject(${idx})" class="text-xs opacity-50 hover:opacity-100 px-1.5 py-1 cursor-pointer" title="삭제">✕</button>
                 </div>
             `).join('');
         }
 
         function handleAddSubject(event) {
             event.preventDefault();
-            const icon = document.getElementById('new-subject-icon').value;
-            const color = document.getElementById('new-subject-color').value;
+            const icon = document.getElementById('new-subject-icon').value.trim() || '📘';
+            const color = document.getElementById('new-subject-color').value || 'amber';
             const nameInput = document.getElementById('new-subject-name');
             const name = nameInput.value.trim();
             if (!name) return;
+
             if (customSubjects.some(s => s.name === name)) {
                 showToast('이미 등록된 과목 이름입니다.');
                 return;
             }
+
             customSubjects.push({ id: 'sub_' + Date.now(), name, icon, color });
             localStorage.setItem('study_custom_subjects', JSON.stringify(customSubjects));
             nameInput.value = '';
@@ -1126,39 +1163,35 @@
             showToast(`'${name}' 과목이 추가되었습니다.`);
         }
 
-        function updateSubjectField(index, field, value) {
-            const sub = customSubjects[index];
-            if (!sub) return;
-            if (field === 'name') {
-                const trimmed = value.trim();
-                if (!trimmed) {
-                    renderSubjectManageList();
-                    return;
-                }
-                const oldName = sub.name;
-                sub.name = trimmed;
+        function updateSubjectField(idx, field, value) {
+            const trimmed = value.trim();
+            if (!trimmed || !customSubjects[idx]) return;
+            const oldName = customSubjects[idx].name;
+            customSubjects[idx][field] = trimmed;
+
+            if (field === 'name' && oldName !== trimmed) {
                 Object.keys(plannerData).forEach(dateKey => {
-                    if (Array.isArray(plannerData[dateKey]?.tasks)) {
-                        plannerData[dateKey].tasks.forEach(t => {
+                    const tasks = plannerData[dateKey]?.tasks;
+                    if (Array.isArray(tasks)) {
+                        tasks.forEach(t => {
                             if (t.subject === oldName) t.subject = trimmed;
                         });
                     }
                 });
                 localStorage.setItem('study_planner_data', JSON.stringify(plannerData));
-            } else {
-                sub[field] = value;
             }
+
             localStorage.setItem('study_custom_subjects', JSON.stringify(customSubjects));
             renderSubjects();
             renderPlanner();
         }
 
-        function deleteSubject(index) {
+        function deleteSubject(idx) {
             if (customSubjects.length <= 1) {
                 showToast('최소 1개 이상의 과목이 필요합니다.');
                 return;
             }
-            customSubjects.splice(index, 1);
+            customSubjects.splice(idx, 1);
             localStorage.setItem('study_custom_subjects', JSON.stringify(customSubjects));
             renderSubjects();
             renderSubjectManageList();
@@ -1171,12 +1204,82 @@
             renderSubjects();
             renderSubjectManageList();
             renderPlanner();
-            showToast('기본 과목으로 초기화되었습니다.');
+            showToast('기본 과목 목록으로 초기화되었습니다.');
         }
 
         // ==========================================
-        // 7. 월간 달력 & 일일 요약 리포트 모달
+        // 7. 월간 달력 & 월간 목표 & 일정 & 일일 요약 리포트 모달
         // ==========================================
+        function getMonthKey(year, monthZeroBased) {
+            return `${year}-${String(monthZeroBased + 1).padStart(2, '0')}`;
+        }
+
+        function saveMonthlyGoal(value) {
+            const mKey = getMonthKey(calViewYear, calViewMonth);
+            if (value.trim()) {
+                monthlyGoals[mKey] = value;
+            } else {
+                delete monthlyGoals[mKey];
+            }
+            localStorage.setItem('study_monthly_goals', JSON.stringify(monthlyGoals));
+        }
+
+        function handleAddCalendarEvent(event) {
+            event.preventDefault();
+            const input = document.getElementById('calendar-event-input');
+            const title = input.value.trim();
+            if (!title) return;
+
+            if (!Array.isArray(calendarEvents[selectedDateKey])) {
+                calendarEvents[selectedDateKey] = [];
+            }
+            calendarEvents[selectedDateKey].push({
+                id: 'evt_' + Date.now(),
+                title
+            });
+            localStorage.setItem('study_calendar_events', JSON.stringify(calendarEvents));
+            input.value = '';
+            renderCalendar();
+            renderCalendarEvents();
+            showToast('📅 달력에 일정이 등록되었습니다.');
+        }
+
+        function deleteCalendarEvent(eventId) {
+            if (!Array.isArray(calendarEvents[selectedDateKey])) return;
+            calendarEvents[selectedDateKey] = calendarEvents[selectedDateKey].filter(e => e.id !== eventId);
+            if (calendarEvents[selectedDateKey].length === 0) {
+                delete calendarEvents[selectedDateKey];
+            }
+            localStorage.setItem('study_calendar_events', JSON.stringify(calendarEvents));
+            renderCalendar();
+            renderCalendarEvents();
+        }
+
+        function renderCalendarEvents() {
+            const [, m, d] = selectedDateKey.split('-').map(Number);
+            const labelEl = document.getElementById('calendar-event-date-label');
+            if (labelEl) labelEl.textContent = `📅 ${m}월 ${d}일 일정`;
+
+            const listEl = document.getElementById('calendar-event-list');
+            if (!listEl) return;
+
+            const events = calendarEvents[selectedDateKey] || [];
+            if (events.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] opacity-60 py-1 text-center" style="color: var(--text-secondary)">등록된 일정이 없습니다.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = events.map(evt => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs" style="background: var(--input-bg)">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                        <span class="truncate font-medium">${escapeHtml(evt.title)}</span>
+                    </div>
+                    <button type="button" onclick="deleteCalendarEvent('${evt.id}')" class="text-[11px] opacity-45 hover:opacity-100 px-1 cursor-pointer shrink-0" title="일정 삭제">✕</button>
+                </div>
+            `).join('');
+        }
+
         function changeCalendarMonth(delta) {
             calViewMonth += delta;
             if (calViewMonth < 0) {
@@ -1199,12 +1302,19 @@
         function selectDate(dateKey) {
             selectedDateKey = dateKey;
             renderCalendar();
+            renderCalendarEvents();
             renderPlanner();
             updateStudyTimeDisplay();
         }
 
         function renderCalendar() {
             document.getElementById('calendar-month-title').textContent = `${calViewYear}년 ${calViewMonth + 1}월`;
+            const mKey = getMonthKey(calViewYear, calViewMonth);
+            const mLabel = document.getElementById('monthly-goal-label');
+            const mInput = document.getElementById('monthly-goal-input');
+            if (mLabel) mLabel.textContent = `🚩 ${calViewMonth + 1}월 목표`;
+            if (mInput) mInput.value = monthlyGoals[mKey] || '';
+
             const grid = document.getElementById('calendar-days-grid');
             const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
             const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
@@ -1223,7 +1333,10 @@
                 const dayOfWeek = new Date(calViewYear, calViewMonth, day).getDay();
 
                 const dayTasks = plannerData[key]?.tasks || [];
-                const hasActivity = dayTasks.length > 0 || (studySecondsByDate[key] || 0) > 0;
+                const dayEvents = calendarEvents[key] || [];
+                const hasStudy = dayTasks.length > 0 || (studySecondsByDate[key] || 0) > 0;
+                const hasEvent = dayEvents.length > 0;
+                const tooltipText = hasEvent ? `일정: ${dayEvents.map(e => e.title).join(', ')}` : '';
 
                 let textColor = '';
                 if (!isSelected) {
@@ -1242,10 +1355,16 @@
                         type="button"
                         onclick="selectDate('${key}')"
                         ondblclick="openDaySummaryModal('${key}')"
+                        title="${escapeHtml(tooltipText)}"
                         class="h-8 rounded-xl flex flex-col items-center justify-center text-xs relative transition-all cursor-pointer ${btnClasses} ${textColor}"
                     >
                         <span>${day}</span>
-                        ${hasActivity ? `<span class="w-1 h-1 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>` : ''}
+                        ${(hasStudy || hasEvent) ? `
+                            <span class="flex items-center gap-0.5 mt-0.5">
+                                ${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-500'}"></span>` : ''}
+                                ${hasStudy ? `<span class="w-1 h-1 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>` : ''}
+                            </span>
+                        ` : ''}
                     </button>
                 `;
             }
@@ -1276,6 +1395,14 @@
 
             document.getElementById('modal-summary-goal').textContent = entry.goal?.trim() || '등록된 목표가 없습니다.';
             document.getElementById('modal-summary-reflection').textContent = entry.reflection?.trim() || '작성된 회고가 없습니다.';
+
+            const events = calendarEvents[dateKey] || [];
+            const eventsEl = document.getElementById('modal-summary-events');
+            if (eventsEl) {
+                eventsEl.innerHTML = events.length === 0
+                    ? `<p class="opacity-60" style="color: var(--text-secondary)">등록된 일정이 없습니다.</p>`
+                    : events.map(e => `<p class="font-medium">• ${escapeHtml(e.title)}</p>`).join('');
+            }
 
             const tasksEl = document.getElementById('modal-summary-tasks');
             if (tasks.length === 0) {
@@ -1518,6 +1645,7 @@
             updateTimerDisplay();
             updateStudyTimeDisplay();
             renderCalendar();
+            renderCalendarEvents();
             renderPlanner();
         });
     </script>
